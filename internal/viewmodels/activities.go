@@ -125,6 +125,10 @@ func (m *ActivityViewModel) GetAllInvoicesForUser(userID int) ([]*Invoice, error
 		invs = append(invs, in)
 	}
 
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+
 	var sentInvoices []*Invoice
 	for _, in := range invs {
 		invoice, err := m.GetInvoiceForUser(in.id, userID)
