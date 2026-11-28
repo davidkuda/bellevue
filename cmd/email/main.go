@@ -1,14 +1,12 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"database/sql"
-	"fmt"
 	"log"
-	"text/template"
-	"time"
+	"os"
 
+	"github.com/davidkuda/bellevue/internal/email"
 	"github.com/davidkuda/bellevue/internal/envcfg"
 	"github.com/davidkuda/bellevue/internal/models"
 	"github.com/davidkuda/bellevue/internal/viewmodels"
@@ -18,8 +16,7 @@ type application struct {
 	db         *sql.DB
 	models     models.Models
 	viewmodels viewmodels.Models
-	templates  *template.Template
-	config     config
+	config     email.EmailConfig
 }
 
 func main() {
@@ -91,8 +88,6 @@ func main() {
 			user.ID, invoice.ID, tx,
 		)
 
-		app.config.EmailSubject = "Deine Rechnung für den letzten Monat im Bellevue"
-
 		if err != nil {
 			log.Fatalf("could not assign activities to invoice userID=%d invoiceID=%d: %s\n", user.ID, invoice.ID, err)
 		}
@@ -111,25 +106,8 @@ func main() {
 			log.Fatal("for this to work, you need an invoice...")
 		}
 
-		data := newTemplateData(
-			app.config, &user, &invoice, viewInvoice,
-		)
-		var buf bytes.Buffer
-		if err := app.templates.ExecuteTemplate(&buf, "email", data); err != nil {
-			log.Fatal(err)
-		}
-
-		em := email{
-			from:    app.config.SMTP.User,
-			to:      []string{user.Email},
-			subject: data.Subject,
-			body:    buf.Bytes(),
-			// body:    normalizeCRLF(buf.Bytes()),
-		}
-
-		// fmt.Println(buf.String())
-
-		if err := sendViaImplicitTLS(app.config, em); err != nil {
+		language := os.Getenv("BELLEVUE__DEFAULT_LANGUAGE")
+		if err := email.Send(app.config, &user, &invoice, viewInvoice, language); err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -138,7 +116,7 @@ func main() {
 func newApplication() application {
 	app := application{}
 
-	cfg := loadConfigFromEnv()
+	cfg := email.LoadConfigFromEnv()
 	app.config = cfg
 
 	db, err := envcfg.DB()
@@ -153,32 +131,5 @@ func newApplication() application {
 	vm := viewmodels.New(db)
 	app.viewmodels = vm
 
-	funcs := template.FuncMap{
-		"fmtCHF":  formatCurrency,
-		"fmtDate": formatDate,
-	}
-
-	// Parse template file
-	files := []string{
-		"email.tmpl",
-		"email.txt.tmpl",
-		"email.html.tmpl",
-	}
-	tmpl := template.New("email").Funcs(funcs)
-	t, err := tmpl.ParseFiles(files...)
-	if err != nil {
-		log.Fatal(err)
-	}
-	app.templates = t
-
 	return app
-}
-
-// formatCurrency converts an integer (in Rappen) to a currency string like "22.50 CHF".
-func formatCurrency(value int) string {
-	return fmt.Sprintf("%.2f", float64(value)/100)
-}
-
-func formatDate(t time.Time) string {
-	return t.Format("2.01.2006")
 }

@@ -10,19 +10,19 @@ Content-Transfer-Encoding: 8bit
 </head>
 <body>
 <p>
-  Liebe/r {{.User.FirstName}}
+  {{ t "email.greeting" .User.FirstName }}
 </p>
 <p>
-  Hier ist Deine Rechnung aus <a href="https://{{ .Domain }}">{{ .Domain }}</a>.
+  {{ t "email.invoice_link" }} <a href="https://{{ .Domain }}">{{ .Domain }}</a>.
 </p>
 <p>
-  Im letzten Monat hast Du im Bellevue im Wert von {{.ViewInvoice.TotalPrice | fmtCHF}} CHF konsumiert.
+  {{ t "email.month_total" (fmtCHF .ViewInvoice.TotalPrice) }}
 </p>
 <p>
-  Bitte überweise <strong>{{.ViewInvoice.TotalPrice | fmtCHF}} CHF</strong> an das folgende Konto (Zahlungszweck nicht vergessen):
+  {{ t "email.transfer" (fmtCHF .ViewInvoice.TotalPrice) }}
 </p>
 <p>
-   <strong>Zahlungszweck: </strong>{{ .Zahlungszweck }}
+   <strong>{{ t "invoice.payment_reference" }}: </strong>{{ .PaymentReference }}
 </p>
 <p>
 <strong>{{ .Recipient.IBAN }}</strong><br>
@@ -31,16 +31,16 @@ Content-Transfer-Encoding: 8bit
 {{ .Recipient.PLZOrt }}
 </p>
 <p>
-  Hier ist eine Auflistung Deiner Konsumationen:
+  {{ t "email.list_intro" }}
 </p>
 {{ range .ViewInvoice.Activities }}
   <p>
   <strong>{{ .Date | fmtDate }}: {{ .TotalPrice | fmtCHF }} CHF:</strong><br>
   {{- range .Consumptions -}}
     {{- if ne .PriceCategory "free_amount" }}
-      - {{ .Quantity }} {{ .ProductName }} zu {{ .UnitPrice | fmtCHF }} CHF ({{ .PriceCategory }})<br>
+      - {{ t "email.item_fixed" .Quantity (dbt "product" .ProductCode .ProductName) (fmtCHF .UnitPrice) (dbt "price_category" .PriceCategory .PriceCategory) }}<br>
     {{- else }}
-      - {{ .ProductName }} zu {{ .UnitPrice | fmtCHF }} CHF<br>
+      - {{ t "email.item_custom" (dbt "product" .ProductCode .ProductName) (fmtCHF .UnitPrice) }}<br>
     {{ end -}}
   {{- end }}
   {{ .Comment }}
@@ -48,7 +48,7 @@ Content-Transfer-Encoding: 8bit
 {{- end }}
 </p>
 <p>
-Lieben Gruss<br>
+{{ t "email.signoff" }}<br>
 David
 </p>
 </body>
