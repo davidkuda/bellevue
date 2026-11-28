@@ -3,17 +3,17 @@
     <details class="invoice invoice--sent">
       <summary class="invoice__header">
           <div class="invoice__copy">
-            <p class="invoice__eyebrow">Rechnung</p>
-            <h3>Nr. {{ .ID }} vom {{ .Date | fmtDateCH }}</h3>
+            <p class="invoice__eyebrow">{{ t "invoice.label" }}</p>
+            <h3>{{ t "invoice.number_date" .ID (fmtDateCH .Date) }}</h3>
             <p class="invoice__hint">
-            {{ if eq (len .Activities) 1 }}1 Aktivität{{ else }}{{ len .Activities }} Aktivitäten{{ end }}
-            vom {{ .MinDate | fmtDateCH }} bis {{ .MaxDate | fmtDateCH }}
+            {{ if eq (len .Activities) 1 }}{{ t "activity.one" }}{{ else }}{{ t "activity.many" (len .Activities) }}{{ end }}
+            {{ t "invoice.range" (fmtDateCH .MinDate) (fmtDateCH .MaxDate) }}
             </p>
           </div>
         <div class="invoice__side">
           <p class="invoice__amount">
             {{ .TotalPrice | fmtCHF }} CHF
-            <span>{{ .Status }}</span>
+            <span>{{ dbt "invoice_status" .Status .Status }}</span>
           </p>
           <span class="invoice__toggle-label" aria-hidden="true"></span>
         </div>
@@ -29,17 +29,17 @@
       <div class="invoice__panel">
         <header class="invoice__header">
           <div class="invoice__copy">
-            <p class="invoice__eyebrow">Aktueller Monat</p>
-            <h3>Offene Konsumationen</h3>
+            <p class="invoice__eyebrow">{{ t "invoice.current_month" }}</p>
+            <h3>{{ t "invoice.open_consumptions" }}</h3>
             <p class="invoice__hint">
-              {{ if eq (len .Activities) 1 }}1 Aktivität{{ else }}{{ len .Activities }} Aktivitäten{{ end }}
-              vom {{ .MinDate | fmtDateCH }} bis {{ .MaxDate | fmtDateCH }}
-              - wird Anfang des nächsten Monats verrechnet
+              {{ if eq (len .Activities) 1 }}{{ t "activity.one" }}{{ else }}{{ t "activity.many" (len .Activities) }}{{ end }}
+              {{ t "invoice.range" (fmtDateCH .MinDate) (fmtDateCH .MaxDate) }}
+              - {{ t "invoice.settled_next_month" }}
             </p>
           </div>
           <p class="invoice__amount">
             {{ .TotalPrice | fmtCHF }} CHF
-            <span>offen</span>
+            <span>{{ t "invoice.open" }}</span>
           </p>
           {{ template "invoice-categories" . }}
         </header>
@@ -49,10 +49,10 @@
         <footer class="invoice__footer">
           <p><button
             hx-post="/invoices"
-            hx-confirm="Bist Du sicher, dass Du alle offenen Konsumationen jetzt verrechnen willst?"
+            hx-confirm="{{ t "invoice.create_confirm" }}"
             hx-swap="none"
             class="button button--secondary invoice__button"
-        >Jetzt Rechnung erstellen</button></p>
+        >{{ t "invoice.create" }}</button></p>
         </footer>
       </div>
     </section>
@@ -60,10 +60,10 @@
 {{ end }}
 
 {{ define "invoice-categories" }}
-  <ul class="invoice-categories" aria-label="Nach Kategorie">
+  <ul class="invoice-categories" aria-label="{{ t "invoice.by_category" }}">
     {{ range .Categories }}
       <li>
-        <strong>{{ .Name }}</strong>
+        <strong>{{ dbt "financial_account" .Code .Name }}</strong>
         <span>{{ .TotalPrice | fmtCHF }} CHF</span>
       </li>
     {{ end }}
@@ -85,13 +85,13 @@
               <li class="bellevue-activity">
                 {{ if ne .PriceCategory "free_amount" }}
                   <span class="bellevue-activity__name">
-                    {{ .Quantity }} x {{ .ProductName }} {{ .TotalPrice | fmtCHF }} CHF
+                    {{ .Quantity }} x {{ dbt "product" .ProductCode .ProductName }} {{ .TotalPrice | fmtCHF }} CHF
                   </span>
                   <small class="bellevue-activity__calculation">
-                    zu {{ .UnitPrice | fmtCHF }} CHF ({{ .PriceCategory }})
+                    {{ t "invoice.unit_price" (fmtCHF .UnitPrice) (dbt "price_category" .PriceCategory .PriceCategory) }}
                   </small>
                 {{ else }}
-                  <span class="bellevue-activity__name">{{ .ProductName }}</span>
+                  <span class="bellevue-activity__name">{{ dbt "product" .ProductCode .ProductName }}</span>
                   <small class="bellevue-activity__calculation">
                     {{ .UnitPrice | fmtCHF }} CHF
                   </small>
@@ -116,17 +116,17 @@
                 class="edit"
                 hx-swap="innerHTML show:html:top"
               >
-                bearbeiten
+                {{ t "activity.edit" }}
               </button>
               <button
                 hx-delete="/activities/{{ .ID }}"
                 hx-target="closest article"
-                hx-confirm="are you sure that you want to delete this activity?"
+                hx-confirm="{{ t "activity.delete_confirm" }}"
                 hx-swap="delete swap:400ms"
                 type="button"
                 class="delete"
               >
-                löschen
+                {{ t "activity.delete" }}
               </button>
             </div>
           {{ end }}

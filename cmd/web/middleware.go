@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
+	"github.com/davidkuda/bellevue/internal/i18n"
 	"github.com/davidkuda/bellevue/internal/models"
 )
 
@@ -14,7 +16,48 @@ type contextKey string
 const (
 	userContextKey            contextKey = "user"
 	isAuthenticatedContextKey contextKey = "isAuthenticated"
+	languageContextKey        contextKey = "language"
 )
+
+const languageCookieName = "bellevue_language"
+
+// selectLanguage uses an explicit ?lang choice first, then the saved cookie,
+// then the browser's Accept-Language header. English is the final fallback.
+func selectLanguage(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		selected := r.URL.Query().Get("lang")
+		if i18n.IsSupported(selected) {
+			http.SetCookie(w, &http.Cookie{
+				Name:     languageCookieName,
+				Value:    selected,
+				Path:     "/",
+				Expires:  time.Now().Add(365 * 24 * time.Hour),
+				MaxAge:   365 * 24 * 60 * 60,
+				HttpOnly: true,
+				SameSite: http.SameSiteLaxMode,
+				Secure:   r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https",
+			})
+		} else if cookie, err := r.Cookie(languageCookieName); err == nil && i18n.IsSupported(cookie.Value) {
+			selected = cookie.Value
+		} else {
+			selected = i18n.Match(r.Header.Get("Accept-Language"))
+		}
+
+		ctx := context.WithValue(r.Context(), languageContextKey, selected)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func requestLanguage(r *http.Request) string {
+	if selected, ok := r.Context().Value(languageContextKey).(string); ok {
+		return selected
+	}
+	return i18n.English
+}
+
+func translateRequest(r *http.Request, key string, args ...any) string {
+	return i18n.New(requestLanguage(r)).T(key, args...)
+}
 
 func logRequest(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -1,12 +1,12 @@
 {{ define "base" }}
   <!doctype html>
-  <html lang="en">
+  <html lang="{{ .Language }}">
     <head>
       <script>
         const theme = localStorage.getItem("theme");
         document.documentElement.setAttribute("data-theme", theme);
       </script>
-      <title>{{ .Title }}</title>
+      <title>{{ t .TitleKey }}</title>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link
@@ -30,19 +30,28 @@
         <hgroup>
           <h1>
             <a href="/" hx-target="main" hx-swap="outerHTML show:html:top">
-              Bellevue Team Activities
+              {{ t "meta.title.default" }}
             </a>
           </h1>
           <div class="nav">
-            <span id="themeToggle">dark mode</span>
-            <p>Hoooi {{ .User.FirstName }} 👋🇨🇭🗻</p>
+            <span
+              id="themeToggle"
+              data-dark-label="{{ t "nav.dark_mode" }}"
+              data-light-label="{{ t "nav.light_mode" }}"
+            >{{ t "nav.dark_mode" }}</span>
+            <p>{{ t "nav.greeting" .User.FirstName }}</p>
+            <p class="language-switcher" aria-label="{{ t "language.label" }}">
+              <a href="{{ .Path }}?lang=en" hreflang="en" hx-boost="false">{{ t "language.english" }}</a>
+              <span aria-hidden="true">/</span>
+              <a href="{{ .Path }}?lang=de" hreflang="de" hx-boost="false">{{ t "language.german" }}</a>
+            </p>
             {{ if .IsAdmin }}
-              <p><a href="/settings" hx-target="main">settings</a></p>
+              <p><a href="/settings" hx-target="main">{{ t "nav.settings" }}</a></p>
             {{ end }}
             {{ if .LoggedIn }}
               <p>
                 <a href="/logout" hx-target="main" hx-swap="outerHTML">
-                  logout
+                  {{ t "nav.logout" }}
                 </a>
               </p>
             {{ end }}
@@ -51,7 +60,7 @@
       </header>
       {{ template "main" . }}
       <footer class="container">
-        <small>Made with ❤️ in Amden in 2025</small>
+        <small>{{ t "footer.made_in_amden" }}</small>
       </footer>
     </body>
   </html>

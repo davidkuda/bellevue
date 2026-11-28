@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
+	"github.com/davidkuda/bellevue/internal/i18n"
 	"github.com/davidkuda/bellevue/internal/models"
 	"github.com/davidkuda/bellevue/internal/viewmodels"
 )
@@ -17,7 +19,8 @@ type templateData struct {
 	LoggedIn          bool
 	User              models.User
 	IsAdmin           bool
-	Title             string
+	TitleKey          string
+	Language          string
 	Path              string
 	RootPath          string
 	HTML              template.HTML
@@ -101,7 +104,8 @@ func (app *application) newTemplateData(r *http.Request) templateData {
 		LoggedIn:          isAuthenticated,
 		User:              user,
 		IsAdmin:           isAdmin,
-		Title:             "Amden Bellevue Team Activities",
+		TitleKey:          "meta.title.default",
+		Language:          requestLanguage(r),
 		RootPath:          rootPath,
 		Path:              r.URL.Path,
 		Sidebars:          true,
@@ -112,16 +116,34 @@ func (app *application) newTemplateData(r *http.Request) templateData {
 }
 
 func (app *application) render(w http.ResponseWriter, r *http.Request, status int, page string, data *templateData) {
-	ts, ok := app.templateCache[page]
+	cached, ok := app.templateCache[page]
 	if !ok {
 		err := fmt.Errorf("couldn't find template \"%s\" in app.templateCache", page)
 		app.serverError(w, r, err)
 		return
 	}
 
+	translator := i18n.New(data.Language)
+	ts, err := cached.Clone()
+	if err != nil {
+		app.serverError(w, r, fmt.Errorf("clone template %s: %w", page, err))
+		return
+	}
+	ts = ts.Funcs(template.FuncMap{
+		"t":   translator.T,
+		"dbt": translator.DB,
+		"fmtDateNiceRead": func(value time.Time) string {
+			weekday := strings.ToLower(value.Weekday().String())
+			return fmt.Sprintf("%s %s", translator.T("weekday.short."+weekday), value.Format("2.01.2006"))
+		},
+		"fmtMonth": func(value time.Time) string {
+			month := strings.ToLower(value.Month().String())
+			return fmt.Sprintf("%s %d", translator.T("month."+month), value.Year())
+		},
+	})
+
 	buf := bytes.Buffer{}
 
-	var err error
 	isHTMX := r.Header.Get("HX-Request") == "true"
 	if isHTMX {
 		err = ts.ExecuteTemplate(&buf, "main", data)
@@ -144,6 +166,8 @@ func newTemplateCache() (map[string]*template.Template, error) {
 	cache := map[string]*template.Template{}
 
 	funcs := template.FuncMap{
+		"t":                   func(key string, args ...any) string { return key },
+		"dbt":                 func(_ string, _ any, fallback string) string { return fallback },
 		"formatDate":          formatDate,
 		"formatDateFormInput": formatDateFormInput,
 		"fmtDateNiceRead":     formatDateNiceRead,

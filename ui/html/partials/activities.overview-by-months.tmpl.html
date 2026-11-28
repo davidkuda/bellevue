@@ -10,16 +10,16 @@
       hx-swap="outerHTML"
     >
       <tr>
-        <th>Month</th>
-        <th>Price</th>
-        <th>Status</th>
+        <th>{{ t "overview.month" }}</th>
+        <th>{{ t "overview.price" }}</th>
+        <th>{{ t "overview.status" }}</th>
         <th></th>
       </tr>
       {{ range .BellevueInvoices }}
         <tr>
-          <td>{{ .MonthYear }}</td>
+          <td>{{ fmtMonth .Period }}</td>
           <td class="price">{{ .TotalPrice | fmtCHF }} CHF</td>
-          <td><span class="state state--{{ .State }}">{{ .State }}</span></td>
+          <td><span class="state state--{{ .State }}">{{ dbt "invoice_status" .State .State }}</span></td>
           <td class="actions-cell">
             {{ template "overflow-menu" . }}
           </td>
