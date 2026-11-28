@@ -1,33 +1,32 @@
-{{ define "title" }}Bellevue Team Login{{ end }}
 {{ define "main" }}
   <main class="center stack">
     <section class="login">
-      <h3>Welcome to Bellevue Team Activities.</h3>
-      <p>To use this app, you need to login.</p>
-      <p>You can use your DW-Connect account to login.</p>
+      <h3>{{ t "login.welcome" }}</h3>
+      <p>{{ t "login.required" }}</p>
+      <p>{{ t "login.dw_account" }}</p>
       <p>
         <a href="/login/dwbn" hx-boost="false">
-          <button>Login with DW-Connect</button>
+          <button>{{ t "login.with_dw" }}</button>
         </a>
       </p>
       <p>
-        Alternatively, you can create a new account with your email.
+        {{ t "login.alternative" }}
         <a
           href="/signup"
           hx-target="section.login__email"
           hx-swap="innerHTML show:html:top"
           hx-push-url="false"
         >
-          Create an account
+          {{ t "login.create_account" }}
         </a>
-        or
+        {{ t "login.or" }}
         <a
           href="/login/email"
           hx-target="section.login__email"
           hx-swap="innerHTML show:html:top"
           hx-push-url="false"
         >
-          login with your email and password
+          {{ t "login.with_email" }}
         </a>
         .
       </p>

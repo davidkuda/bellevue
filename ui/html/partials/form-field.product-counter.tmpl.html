@@ -1,6 +1,6 @@
 {{ define "form-field--product-counter" }}
   <label for="activities[{{ .Code }}][quantity]" class="fixed-price-activity">
-    <strong>{{ .Label }}:</strong>
+    <strong>{{ dbt "product" .Code .Label }}:</strong>
   </label>
   <fieldset class="fixed-price-activity">
     <fieldset class="number-picker">
@@ -28,7 +28,7 @@
                   {{ if .Checked }}checked{{ end }}
                 />
                 <div class="price-category__label">
-                  <span class="price-category__label-name">{{ .Name }}</span>
+                  <span class="price-category__label-name">{{ dbt "price_category" .Name .Name }}</span>
                   <span class="price-category__label-price">
                     {{ .Price | fmtCHF }} CHF
                   </span>

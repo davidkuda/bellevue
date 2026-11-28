@@ -1,6 +1,6 @@
 {{ define "form-field--custom-amount" }}
   <label>
-    <strong>{{ .Label }}:</strong>
+    <strong>{{ dbt "product" .Code .Label }}:</strong>
     <input
       name="activities[{{ .Code }}][amount_chf]"
       type="number"

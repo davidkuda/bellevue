@@ -11,11 +11,11 @@ function themeToggle(tree = document) {
 		if (current === "light") {
 			document.documentElement.setAttribute("data-theme", "dark");
 			await localStorage.setItem("theme", "dark");
-			themeBtn.textContent = "light mode";
+			themeBtn.textContent = themeBtn.dataset.lightLabel;
 		} else {
 			document.documentElement.setAttribute("data-theme", "light");
 			await localStorage.setItem("theme", "light");
-			themeBtn.textContent = "dark mode";
+			themeBtn.textContent = themeBtn.dataset.darkLabel;
 		}
 	});
 }
@@ -23,6 +23,7 @@ function themeToggle(tree = document) {
 (async () => {
 	const current = await localStorage.getItem("theme");
 	if (current === "dark") {
-		document.getElementById("themeToggle").textContent = "light mode";
+		const themeBtn = document.getElementById("themeToggle");
+		themeBtn.textContent = themeBtn.dataset.lightLabel;
 	}
 })();

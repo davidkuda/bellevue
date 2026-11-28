@@ -1,33 +1,32 @@
-{{ define "title" }}Bellevue Team Login{{ end }}
 {{ define "main" }}
   <main class="center stack">
     <form id="signup-form" action="/signup" method="post" hx-boost="false">
-      <h2>Sign Up</h2>
+      <h2>{{ t "login.sign_up" }}</h2>
       <fieldset>
         <label>
-          First Name:
+          {{ t "login.first_name" }}:
           <input type="text" name="first-name" required autofocus />
         </label>
         <label>
-          Last Name:
+          {{ t "login.last_name" }}:
           <input type="text" name="last-name" required />
         </label>
         <label>
-          email:
+          {{ t "login.email" }}:
           <input
             type="email"
             name="email"
             autocomplete="email"
             required
-            aria-label="Email"
+            aria-label="{{ t "login.email" }}"
           />
         </label>
         <label>
-          password:
+          {{ t "login.password" }}:
           <input
             type="password"
             name="password"
-            aria-label="Password"
+            aria-label="{{ t "login.password" }}"
             autocomplete="current-password"
             required
           />
@@ -35,7 +34,7 @@
         <span class="error"></span>
       </fieldset>
       <button type="submit" id="login-button" class="stack-exception">
-        Sign Up
+        {{ t "login.sign_up" }}
       </button>
     </form>
   </main>

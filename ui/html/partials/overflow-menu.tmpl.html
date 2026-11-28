@@ -20,7 +20,7 @@
     </summary>
     <ul role="menu" hidden id="contact-menu-contact.id">
       <li>
-        <a role="menuitem" href="/invoices/id/print" hx-target="body">Print</a>
+        <a role="menuitem" href="/invoices/id/print" hx-target="body">{{ t "overview.print" }}</a>
       </li>
       {{ if eq .State "open" }}
         <li>
@@ -30,7 +30,7 @@
             hx-target="previous span.state"
             hx-swap="none"
           >
-            Set Paid
+            {{ t "overview.set_paid" }}
           </a>
         </li>
       {{ else }}
@@ -41,7 +41,7 @@
             hx-target="previous span.state"
             hx-swap="none"
           >
-            Set Unpaid
+            {{ t "overview.set_unpaid" }}
           </a>
         </li>
       {{ end }}

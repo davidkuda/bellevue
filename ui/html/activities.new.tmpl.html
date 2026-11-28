@@ -6,7 +6,7 @@
         hx-target="main"
         hx-swap="outerHTML show:html:top"
         hx-push-url="true"
-      >Go back to activities overview</a>
+      >{{ t "activity.go_back" }}</a>
     </p>
     <form
       class="stack"
@@ -22,7 +22,7 @@
       {{- end }}
     >
       <h2>
-        {{- if .ViewModels.Activity -}}Edit{{ else }}New{{ end }} Bellevue Activity
+        {{- if .ViewModels.Activity -}}{{ t "activity.edit_title" }}{{ else }}{{ t "activity.new_title" }}{{ end }}
       </h2>
       {{- with .Form.FieldErrors.negatives -}}
         <label class="error">{{- . -}}</label>
@@ -31,7 +31,7 @@
         <label class="error">{{- . -}}</label>
       {{- end }}
       <label>
-        <strong>Date:</strong>
+        <strong>{{ t "activity.date" }}:</strong>
         <input
           name="date"
           type="date"
@@ -51,14 +51,14 @@
         {{- end -}}
       {{- end -}}
       <label>
-        <strong>Comment:</strong>
-        <textarea name="comment" rows="2" aria-label="comment">
+        <strong>{{ t "activity.comment" }}:</strong>
+        <textarea name="comment" rows="2" aria-label="{{ t "activity.comment" }}">
         {{- if .ViewModels.Activity -}}{{- .ViewModels.Activity.Comment -}}{{- end -}}
       </textarea
         >
       </label>
       <button type="submit" class="stack-exception-large">
-        {{- if .Edit -}}Edit{{ else }}Add{{ end }}
+        {{- if .Edit -}}{{ t "activity.edit" }}{{ else }}{{ t "activity.add" }}{{ end }}
       </button>
     </form>
   </main>

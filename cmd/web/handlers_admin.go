@@ -16,12 +16,13 @@ func (app *application) getLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t := app.newTemplateData(r)
+	t.TitleKey = "meta.title.login"
 	app.render(w, r, 200, "login.tmpl.html", &t)
 }
 
 // GET /login/email: Partial: Login form that asks for email and password.
 func (app *application) getLoginEmail(w http.ResponseWriter, r *http.Request) {
-	http.Error(w, "Signup is no longer available.", http.StatusGone)
+	http.Error(w, translateRequest(r, "error.signup_unavailable"), http.StatusGone)
 	return
 
 	if app.isAuthenticated(r) {
@@ -30,12 +31,13 @@ func (app *application) getLoginEmail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t := app.newTemplateData(r)
+	t.TitleKey = "meta.title.login"
 	app.render(w, r, 200, "login.email.tmpl.html", &t)
 }
 
 // GET /signup: Partial: Signup form that asks for name, email and password.
 func (app *application) getLoginSignup(w http.ResponseWriter, r *http.Request) {
-	http.Error(w, "Signup is no longer available.", http.StatusGone)
+	http.Error(w, translateRequest(r, "error.signup_unavailable"), http.StatusGone)
 	return
 
 	if app.isAuthenticated(r) {
@@ -44,12 +46,13 @@ func (app *application) getLoginSignup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t := app.newTemplateData(r)
+	t.TitleKey = "meta.title.login"
 	app.render(w, r, 200, "login.signup.tmpl.html", &t)
 }
 
 // POST /signup
 func (app *application) postSignup(w http.ResponseWriter, r *http.Request) {
-	http.Error(w, "Signup is no longer available.", http.StatusGone)
+	http.Error(w, translateRequest(r, "error.signup_unavailable"), http.StatusGone)
 	return
 
 	var err error
@@ -94,7 +97,7 @@ func (app *application) postSignup(w http.ResponseWriter, r *http.Request) {
 
 // POST /login
 func (app *application) postLogin(w http.ResponseWriter, r *http.Request) {
-	http.Error(w, "Signup is no longer available.", http.StatusGone)
+	http.Error(w, translateRequest(r, "error.signup_unavailable"), http.StatusGone)
 	return
 
 	type userLoginForm struct {

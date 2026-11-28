@@ -1,30 +1,29 @@
-{{ define "title" }}Bellevue Team Settings{{ end }}
 {{ define "main" }}
   <main class="with-sidebar">
     <section class="sidebar">
       <ul>
         <li class="active">
-          <a>Products</a>
+          <a>{{ t "settings.products" }}</a>
         </li>
         <li>
-          <a>Prices</a>
+          <a>{{ t "settings.prices" }}</a>
         </li>
         <li>
-          <a>Price Categories</a>
+          <a>{{ t "settings.price_categories" }}</a>
         </li>
         <li>
-          <a>MWST</a>
+          <a>{{ t "settings.vat" }}</a>
         </li>
         <li>
-          <a>Financial Accounts</a>
+          <a>{{ t "settings.financial_accounts" }}</a>
         </li>
         <li>
-          <a>Forms</a>
+          <a>{{ t "settings.forms" }}</a>
         </li>
       </ul>
     </section>
     <section class="not-sidebar">
-      {{ template "settings" . }}
+      <h2>{{ t "settings.title" }}</h2>
     </section>
   </main>
 {{ end }}

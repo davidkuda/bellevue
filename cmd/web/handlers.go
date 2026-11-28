@@ -43,7 +43,7 @@ func (app *application) getActivities(w http.ResponseWriter, r *http.Request) {
 // GET /activities/new
 func (app *application) getActivitiesNew(w http.ResponseWriter, r *http.Request) {
 	t := app.newTemplateData(r)
-	t.Title = "New Bellevue Activity"
+	t.TitleKey = "meta.title.new_activity"
 	t.Form = productForm{}
 	app.render(w, r, http.StatusOK, "activities.new.tmpl.html", &t)
 }
@@ -67,7 +67,7 @@ func (app *application) getActivitiesIDEdit(w http.ResponseWriter, r *http.Reque
 
 	t.ViewModels.Activity = viewActivity
 	t.Edit = true
-	t.Title = "Edit Bellevue Activity"
+	t.TitleKey = "meta.title.edit_activity"
 	t.ProductFormConfig = app.productFormConfig.WithValues(viewActivity)
 	t.Form = productForm{}
 
@@ -133,6 +133,9 @@ func (app *application) invoicePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	email.Send(app.EmailConfig, user, &invoice, viewInvoice)
+	if err := email.Send(app.EmailConfig, user, &invoice, viewInvoice, requestLanguage(r)); err != nil {
+		app.serverError(w, r, fmt.Errorf("could not send invoice email: %v", err))
+		return
+	}
 	w.Header().Set("HX-Redirect", "/activities")
 }

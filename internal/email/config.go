@@ -18,7 +18,6 @@ type EmailConfig struct {
 	TestEmail string
 
 	EmailSubject string
-
 }
 
 type SMTPConfig struct {
@@ -37,7 +36,7 @@ type BankAccount struct {
 
 func LoadConfigFromEnv() EmailConfig {
 	c := EmailConfig{
-		Domain: os.Getenv("BELLEVUE__EMAIL__DOMAIN"),
+		Domain:      os.Getenv("BELLEVUE__EMAIL__DOMAIN"),
 		SenderName:  os.Getenv("SENDER_NAME"),
 		SenderEmail: os.Getenv("SENDER_EMAIL_ADDRESS"),
 		SMTP: SMTPConfig{
@@ -47,13 +46,13 @@ func LoadConfigFromEnv() EmailConfig {
 			Pass: os.Getenv("SMTP_PASS"),
 		},
 		Recipient: BankAccount{
-			IBAN: os.Getenv("RECIPIENT_IBAN"),
-			Name: os.Getenv("RECIPIENT_NAME"),
+			IBAN:   os.Getenv("RECIPIENT_IBAN"),
+			Name:   os.Getenv("RECIPIENT_NAME"),
 			Street: os.Getenv("RECIPIENT_STREET"),
 			PLZOrt: os.Getenv("RECIPIENT_PLZ_ORT"),
 		},
 
-		TestEmail: os.Getenv("TEST_EMAIL"),
+		TestEmail:    os.Getenv("TEST_EMAIL"),
 		EmailSubject: os.Getenv("EMAIL_SUBJECT"),
 	}
 
@@ -97,10 +96,6 @@ func LoadConfigFromEnv() EmailConfig {
 	if c.Recipient.IBAN == "" {
 		fail = true
 		log.Print("Could not read env var RECIPIENT_IBAN")
-	}
-
-	if c.EmailSubject == "" {
-		c.EmailSubject = "Deine Rechnung vom Bellevue"
 	}
 
 	if fail {
