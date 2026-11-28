@@ -133,7 +133,7 @@ func (m *ActivityViewModel) GetAllInvoicesForUser(userID int) ([]*Invoice, error
 	for _, in := range invs {
 		invoice, err := m.GetInvoiceForUser(in.id, userID)
 		if err != nil {
-			return nil, fmt.Errorf("could not get sent invoice invoiceID=%d userID=%d: %v", userID, in.id, err)
+			return nil, fmt.Errorf("could not get sent invoice invoiceID=%d userID=%d: %v", in.id, userID, err)
 		}
 		invoice.Date = in.date
 		invoice.Status = in.status
