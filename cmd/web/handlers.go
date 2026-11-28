@@ -133,9 +133,11 @@ func (app *application) invoicePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := email.Send(app.EmailConfig, user, &invoice, viewInvoice, requestLanguage(r)); err != nil {
-		app.serverError(w, r, fmt.Errorf("could not send invoice email: %v", err))
+	err = email.Send(app.EmailConfig, user, &invoice, viewInvoice, requestLanguage(r))
+	if err != nil {
+		app.serverError(w, r, fmt.Errorf("could not send invoice email: %w", err))
 		return
 	}
+
 	w.Header().Set("HX-Redirect", "/activities")
 }
