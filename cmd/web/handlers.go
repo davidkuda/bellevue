@@ -124,9 +124,7 @@ func (app *application) invoicePost(w http.ResponseWriter, r *http.Request) {
 
 	app.models.InvoicesV2.AssignAllOpenActivitiesToInvoiceTx(userID, invoice.ID, tx)
 
-	tx.Commit()
-
-	viewInvoice, err := app.viewmodels.Activities.GetInvoiceForUser(invoice.ID, user.ID)
+	viewInvoice, err := app.viewmodels.Activities.GetInvoiceForUserDBTX(invoice.ID, user.ID, tx)
 	if err != nil {
 		err = fmt.Errorf("could not get invoice invoiceID=%v userID=%v: %v", invoice.ID, user.ID, err)
 		app.serverError(w, r, err)
@@ -136,6 +134,18 @@ func (app *application) invoicePost(w http.ResponseWriter, r *http.Request) {
 	err = email.Send(app.EmailConfig, user, &invoice, viewInvoice, requestLanguage(r))
 	if err != nil {
 		app.serverError(w, r, fmt.Errorf("could not send invoice email: %w", err))
+		return
+	}
+
+	_, err = app.models.InvoicesV2.SetStatusSentDBTX(user.ID, invoice.ID, tx)
+	if err != nil {
+		app.serverError(w, r, fmt.Errorf("could not set invoice state to sent (userID=%d invoiceID=%d): %w", user.ID, invoice.ID, err))
+		return
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		app.serverError(w, r, fmt.Errorf("could not commit DB transaction: %w", err))
 		return
 	}
 

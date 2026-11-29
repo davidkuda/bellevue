@@ -63,6 +63,10 @@ func (m *ActivityViewModel) GetUninvoicedCategoriesForUser(userID int) ([]Catego
 }
 
 func (m *ActivityViewModel) GetCategoriesByInvoiceIDForUser(invoiceID, userID int) ([]Category, error) {
+	return m.GetCategoriesByInvoiceIDForUserDBTX(invoiceID, userID, m.DB)
+}
+
+func (m *ActivityViewModel) GetCategoriesByInvoiceIDForUserDBTX(invoiceID, userID int, db DBTX) ([]Category, error) {
 	stmt := `
 	  SELECT coalesce(fa.code::text, ''),
 	         fa.view_name,
@@ -81,7 +85,7 @@ func (m *ActivityViewModel) GetCategoriesByInvoiceIDForUser(invoiceID, userID in
 	;
 	`
 
-	rows, err := m.DB.Query(stmt, invoiceID, userID)
+	rows, err := db.Query(stmt, invoiceID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("DB.Query(stmt): %v", err)
 	}

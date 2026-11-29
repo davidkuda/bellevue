@@ -144,7 +144,11 @@ func (m *ActivityViewModel) GetAllInvoicesForUser(userID int) ([]*Invoice, error
 }
 
 func (m *ActivityViewModel) GetInvoiceForUser(invoiceID, userID int) (*Invoice, error) {
-	acs, err := m.getActivityConsumptionsByInvoiceForUser(invoiceID, userID)
+	return m.GetInvoiceForUserDBTX(invoiceID, userID, m.DB)
+}
+
+func (m *ActivityViewModel) GetInvoiceForUserDBTX(invoiceID, userID int, db DBTX) (*Invoice, error) {
+	acs, err := m.getActivityConsumptionsByInvoiceForUserDBTX(invoiceID, userID, db)
 	if err != nil {
 		return nil, fmt.Errorf("could not get activityConsumptions userID=%d: %s", userID, err)
 	}
@@ -166,7 +170,7 @@ func (m *ActivityViewModel) GetInvoiceForUser(invoiceID, userID int) (*Invoice, 
 	}
 	invoice.MinDate, invoice.MaxDate = activityDateRange(activities)
 
-	cats, err := m.GetCategoriesByInvoiceIDForUser(invoiceID, userID)
+	cats, err := m.GetCategoriesByInvoiceIDForUserDBTX(invoiceID, userID, db)
 	if err != nil {
 		return nil, fmt.Errorf("could not get uninvoiced categories for user: %v", err)
 	}
@@ -284,6 +288,10 @@ func (m *ActivityViewModel) getUninvoicedActivityConsumptionsForUser(userID int)
 }
 
 func (m *ActivityViewModel) getActivityConsumptionsByInvoiceForUser(invoiceID, userID int) (activityConsumptions, error) {
+	return m.getActivityConsumptionsByInvoiceForUserDBTX(invoiceID, userID, m.DB)
+}
+
+func (m *ActivityViewModel) getActivityConsumptionsByInvoiceForUserDBTX(invoiceID, userID int, db DBTX) (activityConsumptions, error) {
 	// NOTE: case when ... would be redundant if price_categories had a category "free_amount"
 	// product.price_category_id can be null...
 	stmt := `
@@ -312,7 +320,7 @@ func (m *ActivityViewModel) getActivityConsumptionsByInvoiceForUser(invoiceID, u
 	;
 	`
 
-	rows, err := m.DB.Query(stmt, invoiceID, userID)
+	rows, err := db.Query(stmt, invoiceID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("DB.Query(stmt): %v", err)
 	}

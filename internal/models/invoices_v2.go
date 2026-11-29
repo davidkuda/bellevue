@@ -225,3 +225,31 @@ func (m *InvoiceV2Model) CalculatePriceCategoriesByInvoiceID(invoiceID int) ([]I
 
 	return data, nil
 }
+
+func (m *InvoiceV2Model) SetStatusSent(userID, invoiceID int, db DBTX) (int, error) {
+	return m.SetStatusSentDBTX(userID, invoiceID, m.DB)
+}
+
+func (m *InvoiceV2Model) SetStatusSentDBTX(userID, invoiceID int, db DBTX) (int, error) {
+	var err error
+
+	stmt := `
+	update invoices_v2
+	   set status = 'sent'
+	 where user_id = $1
+	   and id = $2;
+	`
+
+	result, err := db.Exec(stmt, invoiceID, userID)
+	if err != nil {
+		return 0, err
+	}
+
+	n, err := result.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+
+	return int(n), nil
+}
+
