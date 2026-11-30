@@ -137,7 +137,7 @@ main ul > li + li {
 div.left {
 }
 
-main {
+main > :where(.activities-page, .center, .with-sidebar) {
 	padding: 0.5em;
 	overflow-x: hidden;
 }

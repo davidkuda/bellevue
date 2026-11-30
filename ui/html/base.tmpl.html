@@ -14,9 +14,9 @@
         href="/static/favicon.ico"
         type="image/x-icon"
       />
-      <link rel="stylesheet" type="text/css" href="/static/styles.css?v=31" />
+      <link rel="stylesheet" type="text/css" href="/static/styles.css?v=35" />
       <script src="/static/htmx.2.0.7.min.js" type="text/javascript"></script>
-      <script src="/static/app.js?v=1" type="text/javascript" defer></script>
+      <script src="/static/app.js?v=5" type="text/javascript" defer></script>
     </head>
     <body hx-boost="true">
       <header class="site-header">
@@ -33,29 +33,12 @@
               {{ t "meta.title.default" }}
             </a>
           </h1>
-          <div class="nav">
-            <span
-              id="themeToggle"
-              data-dark-label="{{ t "nav.dark_mode" }}"
-              data-light-label="{{ t "nav.light_mode" }}"
-            >{{ t "nav.dark_mode" }}</span>
-            <p>{{ t "nav.greeting" .User.FirstName }}</p>
-            <p class="language-switcher" aria-label="{{ t "language.label" }}">
-              <a href="{{ .Path }}?lang=en" hreflang="en" hx-boost="false">{{ t "language.english" }}</a>
-              <span aria-hidden="true">/</span>
-              <a href="{{ .Path }}?lang=de" hreflang="de" hx-boost="false">{{ t "language.german" }}</a>
-            </p>
-            {{ if .IsAdmin }}
-              <p><a href="/settings" hx-target="main">{{ t "nav.settings" }}</a></p>
-            {{ end }}
-            {{ if .LoggedIn }}
-              <p>
-                <a href="/logout" hx-target="main" hx-swap="outerHTML">
-                  {{ t "nav.logout" }}
-                </a>
-              </p>
-            {{ end }}
-          </div>
+          {{ if .LoggedIn }}
+            <div class="nav">
+              <p>{{ t "nav.greeting" .User.FirstName }}</p>
+              <a href="/logout" hx-boost="false">{{ t "nav.logout" }}</a>
+            </div>
+          {{ end }}
         </hgroup>
       </header>
       {{ template "main" . }}
@@ -64,4 +47,11 @@
       </footer>
     </body>
   </html>
+{{ end }}
+
+{{ define "main" }}
+  <main id="main">
+    {{ block "page-preferences" . }}{{ template "preferences" . }}{{ end }}
+    {{ template "content" . }}
+  </main>
 {{ end }}

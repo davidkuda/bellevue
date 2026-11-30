@@ -1,19 +1,19 @@
 /* Base: mobile-first */
-main.with-sidebar {
+.with-sidebar {
 	/* small padding on narrow screens */
 	margin: 0 1rem;
 }
 
 /* ≥ 640px (tablets, small desktops) */
 @media (min-width: 640px) {
-	main.with-sidebar {
+	.with-sidebar {
 		margin: 0 2rem;
 	}
 }
 
 /* ≥ 960px (standard desktop) */
 @media (min-width: 960px) {
-	main.with-sidebar {
+	.with-sidebar {
 		width: 90%;
 		margin: 0 auto;
 		/* centered content */
@@ -23,14 +23,14 @@ main.with-sidebar {
 
 /* ≥ 1280px (wide desktop) */
 @media (min-width: 1280px) {
-	main.with-sidebar {
+	.with-sidebar {
 		max-width: 1100px;
 	}
 }
 
 /* ≥ 1600px (very wide) */
 @media (min-width: 1600px) {
-	main.with-sidebar {
+	.with-sidebar {
 		max-width: 1400px;
 	}
 }

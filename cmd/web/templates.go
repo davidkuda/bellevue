@@ -144,12 +144,14 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 
 	buf := bytes.Buffer{}
 
-	isHTMX := r.Header.Get("HX-Request") == "true"
-	if isHTMX {
-		err = ts.ExecuteTemplate(&buf, "main", data)
-	} else {
-		err = ts.ExecuteTemplate(&buf, "base", data)
+	templateName := "base"
+	if r.Header.Get("HX-Request") == "true" && r.Header.Get("HX-History-Restore-Request") != "true" {
+		templateName = "content"
+		if r.Header.Get("HX-Target") == "main" {
+			templateName = "main"
+		}
 	}
+	err = ts.ExecuteTemplate(&buf, templateName, data)
 	if err != nil {
 		errMsg := fmt.Errorf("error executing template %s: %s", page, err.Error())
 		app.serverError(w, r, errMsg)
@@ -161,7 +163,7 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 	buf.WriteTo(w)
 }
 
-// named templates => [ base -> main ]
+// named templates => [ base -> main -> content ]
 func newTemplateCache() (map[string]*template.Template, error) {
 	cache := map[string]*template.Template{}
 

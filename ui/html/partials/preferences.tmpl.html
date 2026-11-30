@@ -1,0 +1,114 @@
+{{ define "preferences" }}
+  <section class="preferences" aria-labelledby="preferences-title">
+    <div class="preferences__header">
+      <h2 id="preferences-title">{{ t "settings.title" }}</h2>
+      {{ if .IsAdmin }}
+        <a href="/settings" hx-target="main" hx-swap="outerHTML show:html:top">
+          {{ t "preferences.admin" }}
+        </a>
+      {{ end }}
+    </div>
+
+    {{ if .LoggedIn }}
+      <fieldset
+        class="preferences__invoice"
+        hx-post="/settings/invoice"
+        hx-trigger="change"
+        hx-include="find input:checked"
+        hx-disabled-elt="this"
+        hx-swap="none"
+        hx-history="false"
+        data-invoice-preference
+      >
+        <legend>{{ t "preferences.invoice" }}</legend>
+        <div class="preferences__invoice-options">
+          <label class="preferences__invoice-option">
+            <input
+              type="radio"
+              name="autoCreateInvoice"
+              value="true"
+              aria-labelledby="automatic-label"
+              aria-describedby="automatic-description"
+              {{ if .User.AutoCreateInvoice }}checked{{ end }}
+            />
+            <span>
+              <strong id="automatic-label">
+                {{ t "preferences.automatic" }}
+              </strong>
+              <small id="automatic-description">
+                {{ t "preferences.automatic_description" }}
+              </small>
+            </span>
+          </label>
+          <label class="preferences__invoice-option">
+            <input
+              type="radio"
+              name="autoCreateInvoice"
+              value="false"
+              aria-labelledby="manual-label"
+              aria-describedby="manual-description"
+              {{ if not .User.AutoCreateInvoice }}checked{{ end }}
+            />
+            <span>
+              <strong id="manual-label">{{ t "preferences.manual" }}</strong>
+              <small id="manual-description">
+                {{ t "preferences.manual_description" }}
+              </small>
+            </span>
+          </label>
+        </div>
+        <p
+          role="status"
+          data-saved="{{ t "preferences.invoice_saved" }}"
+          data-error="{{ t "preferences.invoice_save_error" }}"
+        ></p>
+      </fieldset>
+    {{ end }}
+
+
+    <div class="preferences__secondary">
+      <div
+        class="preferences__row"
+        role="radiogroup"
+        aria-labelledby="theme-label"
+      >
+        <span id="theme-label">{{ t "preferences.appearance" }}</span>
+        <div class="preferences__segments">
+          <label>
+            <input type="radio" name="theme" value="light" checked />
+            <span>{{ t "preferences.light" }}</span>
+          </label>
+          <label>
+            <input type="radio" name="theme" value="dark" />
+            <span>{{ t "preferences.dark" }}</span>
+          </label>
+        </div>
+      </div>
+      <div
+        class="preferences__row"
+        role="group"
+        aria-labelledby="language-label"
+      >
+        <span id="language-label">{{ t "language.label" }}</span>
+        <div class="preferences__segments" hx-boost="false">
+          <a
+            href="?lang=de"
+            lang="de"
+            hreflang="de"
+            {{ if eq .Language "de" }}aria-current="true"{{ end }}
+          >
+            {{ t "language.german" }}
+          </a>
+          <a
+            href="?lang=en"
+            lang="en"
+            hreflang="en"
+            {{ if eq .Language "en" }}aria-current="true"{{ end }}
+          >
+            {{ t "language.english" }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{{ end }}

@@ -38,6 +38,7 @@ func (app *application) routes() http.Handler {
 
 	// protected:
 	mux.Handle("GET /logout", usersOnly.ThenFunc(app.getLogout))
+	mux.Handle("POST /settings/invoice", usersOnly.ThenFunc(app.postInvoicePreference))
 
 	mux.Handle("GET /settings", adminsOnly.ThenFunc(app.getSettings))
 	mux.Handle("GET /settings/products", adminsOnly.ThenFunc(app.getSettingsProducts))

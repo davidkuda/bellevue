@@ -88,8 +88,23 @@ func TestNewTemplateCache(t *testing.T) {
 			if response.Code != http.StatusOK {
 				t.Fatalf("render status = %d; body = %s", response.Code, response.Body.String())
 			}
+			if count := strings.Count(response.Body.String(), "<main "); count != 1 {
+				t.Errorf("rendered page contains %d main landmarks, want 1", count)
+			}
 		})
 	}
+
+	t.Run("embedded login form", func(t *testing.T) {
+		request := httptest.NewRequest(http.MethodGet, "/login/email", nil)
+		request.Header.Set("HX-Request", "true")
+		response := httptest.NewRecorder()
+		app.render(response, request, http.StatusOK, "login.email.tmpl.html", &data)
+
+		body := response.Body.String()
+		if response.Code != http.StatusOK || !strings.Contains(body, `id="login-form"`) || strings.Contains(body, "<main") {
+			t.Fatalf("expected a login form fragment, got status %d and body %s", response.Code, body)
+		}
+	})
 
 	request := httptest.NewRequest(http.MethodGet, "/activities", nil)
 	response := httptest.NewRecorder()

@@ -1,14 +1,14 @@
-{{ define "main" }}
+{{ define "content" }}
   {{ with .ViewModels }}
   {{ if or .UninvoicedActivities .SentInvoices }}
-    <main class="activities-page">
+    <section class="activities-page">
       <section class="activities-page__actions">
         <button
           class="button button--primary activities-page__primary-action"
           hx-get="/activities/new"
           hx-push-url="true"
           hx-target="main"
-          hx-swap="innerHTML show:html:top"
+          hx-swap="outerHTML show:html:top"
         >
           {{ t "activity.add_new" }}
         </button>
@@ -19,7 +19,7 @@
       {{ range .SentInvoices }}
         {{ template "invoice" . }}
       {{ end }}
-    </main>
+    </section>
   {{ else }}
     {{ template "welcome-message" $.User }}
   {{ end }}

@@ -1,5 +1,5 @@
 {{ define "welcome-message" }}
-  <main class="center stack">
+  <section class="center stack">
     <h3>{{ t "welcome.title" }}</h3>
     <p>{{ t "welcome.intro" }}</p>
     <p>{{ t "welcome.invoice" .Email }}</p>
@@ -9,9 +9,9 @@
       hx-get="/activities/new"
       hx-push-url="true"
       hx-target="main"
-      hx-swap="innerHTML show:html:top"
+      hx-swap="outerHTML show:html:top"
     >
       {{ t "welcome.add_first" }}
     </button>
-  </main>
+  </section>
 {{ end }}

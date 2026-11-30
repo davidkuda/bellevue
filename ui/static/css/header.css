@@ -25,17 +25,8 @@
 .site-header > hgroup > div.nav {
 	display: flex;
 	justify-content: center;
-	gap: 0.6rem;
-}
-
-span#themeToggle {
-	background-color: none;
-	border: none;
-	text-decoration: underline;
-}
-
-span#themeToggle:hover {
-	cursor: pointer;
+	flex-wrap: wrap;
+	gap: 0.15rem 0.85rem;
 }
 
 .site-header nav a.active {

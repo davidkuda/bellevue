@@ -1,5 +1,9 @@
-{{- define "main" -}}
-  <main class="center stack-large">
+{{ define "page-preferences" }}
+  {{ if .ViewModels.Activity }}{{ template "preferences" . }}{{ end }}
+{{ end }}
+
+{{- define "content" -}}
+  <section class="center stack-large">
     <p class="margin-top margin-bottom text-center">
       <a
         hx-get="/activities"
@@ -11,14 +15,12 @@
     <form
       class="stack"
       hx-push-url="/activities"
+      hx-target="main"
+      hx-swap="outerHTML show:html:top"
       {{ if .ViewModels.Activity -}}
       hx-put="/activities/{{ .ViewModels.Activity.ID }}"
-      hx-target="main"
-      hx-swap="outerHTML show:html:top"
       {{- else -}}
       hx-post="/activities"
-      hx-target="main"
-      hx-swap="outerHTML show:html:top"
       {{- end }}
     >
       <h2>
@@ -61,5 +63,5 @@
         {{- if .Edit -}}{{ t "activity.edit" }}{{ else }}{{ t "activity.add" }}{{ end }}
       </button>
     </form>
-  </main>
+  </section>
 {{- end -}}

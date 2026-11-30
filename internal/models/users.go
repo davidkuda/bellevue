@@ -1,6 +1,7 @@
 package models
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -10,11 +11,12 @@ import (
 )
 
 type User struct {
-	ID        int
-	Email     string
-	FirstName string
-	LastName  string
-	Method    string
+	ID                int
+	Email             string
+	FirstName         string
+	LastName          string
+	Method            string
+	AutoCreateInvoice bool
 	// email signups / logins:
 	HashedPassword []byte
 	// OpenID Connect signups / logins:
@@ -185,7 +187,7 @@ func (m *UserModel) getMultiple(stmt string) ([]User, error) {
 
 func (m *UserModel) GetUserByID(id int) (User, error) {
 	stmt := `
-	SELECT id, first_name, last_name, email
+	SELECT id, first_name, last_name, email, auto_create_invoice
 	FROM users
 	WHERE id = $1;
 	`
@@ -196,12 +198,23 @@ func (m *UserModel) GetUserByID(id int) (User, error) {
 		&u.FirstName,
 		&u.LastName,
 		&u.Email,
+		&u.AutoCreateInvoice,
 	)
 	if err != nil {
 		return u, fmt.Errorf("failed getting user by id with id=%d: %s", id, err)
 	}
 
 	return u, nil
+}
+
+func (m *UserModel) SetAutoCreateInvoice(ctx context.Context, userID int, enabled bool) error {
+	const stmt = `
+	UPDATE users
+	SET auto_create_invoice = $1
+	WHERE id = $2
+	RETURNING id;
+	`
+	return m.DB.QueryRowContext(ctx, stmt, enabled, userID).Scan(&userID)
 }
 
 func (m *UserModel) GetUserByEmail(email string) (User, error) {

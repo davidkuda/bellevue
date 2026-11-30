@@ -34,7 +34,6 @@
             <p class="invoice__hint">
               {{ if eq (len .Activities) 1 }}{{ t "activity.one" }}{{ else }}{{ t "activity.many" (len .Activities) }}{{ end }}
               {{ t "invoice.range" (fmtDateCH .MinDate) (fmtDateCH .MaxDate) }}
-              - {{ t "invoice.settled_next_month" }}
             </p>
           </div>
           <p class="invoice__amount">
@@ -114,7 +113,7 @@
                 hx-push-url="true"
                 type="button"
                 class="edit"
-                hx-swap="innerHTML show:html:top"
+                hx-swap="outerHTML show:html:top"
               >
                 {{ t "activity.edit" }}
               </button>

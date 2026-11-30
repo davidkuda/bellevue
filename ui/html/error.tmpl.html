@@ -2,8 +2,8 @@
   {{ .Error.HTTPStatusCode }}
   {{ .Error.HTTPStatusText }}
 {{ end }}
-{{ define "main" }}
-  <main class="center">
+{{ define "content" }}
+  <section class="center">
     <h2>{{ .Error.HTTPStatusText }}</h2>
     <p>
       {{ .Error.Method }}
@@ -11,6 +11,6 @@
       {{ .Error.HTTPStatusCode }}
       {{ .Error.HTTPStatusText }}
     </p>
-  </main>
+  </section>
   {{ .HTML }}
 {{ end }}
